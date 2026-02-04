@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { PVIImage } from '../../components/PVIImage';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const venues = await getCollection('venues');
+  return venues.map((venue) => ({
+    params: { slug: venue.data.slug },
+    props: { venue },
+  }));
+}
+
+const { venue } = Astro.props;
+const { Content } = await render(venue);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": venue.data.title,
+  "description": venue.data.tldr,
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": venue.data.location,
+  },
+};
+
+const breadcrumbs = [
+  { label: 'Venues', href: '/venues' },
+  { label: venue.data.title, href: `/venues/${venue.data.slug}` },
+];
+---
+
+<BaseLayout 
+  title={venue.data.seo.title} 
+  description={venue.data.seo.description}
+  jsonLd={jsonLd}
+>
+  <main class="max-w-3xl mx-auto px-6 py-12 md:py-20">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <h1 class="text-4xl md:text-5xl font-serif font-medium text-foreground mb-2 leading-[1.1] tracking-tight">
+      {venue.data.title}
+    </h1>
+    <p class="text-lg text-muted-foreground mb-8 flex items-center gap-2">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+        <circle cx="12" cy="10" r="3" />
+      </svg>
+      {venue.data.location}
+    </p>
+
+    <!-- Quick Facts -->
+    <div class="grid grid-cols-2 gap-3 mb-10">
+      <div class="p-4 rounded-lg bg-brand-sage border border-brand-green/10">
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand-green/70 mb-1">Venue Type</p>
+        <p class="text-sm font-medium text-foreground">{venue.data.venueType}</p>
+      </div>
+      {venue.data.capacity && (
+        <div class="p-4 rounded-lg bg-brand-sage border border-brand-green/10">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand-green/70 mb-1">Capacity</p>
+          <p class="text-sm font-medium text-foreground">{venue.data.capacity}</p>
+        </div>
+      )}
+    </div>
+
+    <!-- PVI Image Gallery -->
+    {venue.data.pviImages && venue.data.pviImages.length > 0 && (
+      <div class="mb-10">
+        <h2 class="font-serif text-xl font-medium text-foreground mb-4">Photos</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {venue.data.pviImages.map((img) => (
+            <PVIImage imageId={img.id} alt={img.alt} caption={img.caption} />
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- TL;DR -->
+    <div class="my-8 p-6 rounded-xl bg-petal border border-petal-dark/10">
+      <p class="text-foreground leading-relaxed">{venue.data.tldr}</p>
+    </div>
+
+    <!-- Venue content -->
+    <article class="article-body">
+      <Content />
+    </article>
+  </main>
+</BaseLayout>

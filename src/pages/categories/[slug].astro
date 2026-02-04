@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const categories = await getCollection('categories');
+  return categories.map((category) => ({
+    params: { slug: category.data.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const { Content } = await render(category);
+
+const allArticles = await getCollection('articles');
+const categoryArticles = allArticles.filter(
+  (a) => a.data.category === category.data.slug
+);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": category.data.title,
+  "description": category.data.description,
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": categoryArticles.map((article, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "url": `${Astro.url.origin}/articles/${article.data.slug}`,
+      "name": article.data.title,
+    })),
+  },
+};
+
+const breadcrumbs = [
+  { label: category.data.title, href: `/categories/${category.data.slug}` },
+];
+---
+
+<BaseLayout 
+  title={category.data.seo.title} 
+  description={category.data.seo.description}
+  jsonLd={jsonLd}
+>
+  <main class="max-w-3xl mx-auto px-6 py-12 md:py-20">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <div class="mb-12">
+      {category.data.icon && <span class="text-4xl mb-4 block">{category.data.icon}</span>}
+      <h1 class="text-4xl md:text-5xl font-serif font-medium text-foreground mb-4 leading-[1.1] tracking-tight">
+        {category.data.title}
+      </h1>
+      <p class="text-lg text-muted-foreground leading-relaxed max-w-2xl">
+        {category.data.description}
+      </p>
+    </div>
+
+    <!-- Category content from markdown -->
+    <div class="article-body mb-12">
+      <Content />
+    </div>
+
+    <!-- Articles in this category -->
+    {categoryArticles.length > 0 && (
+      <section>
+        <h2 class="font-serif text-2xl font-medium text-foreground mb-6">
+          Articles ({categoryArticles.length})
+        </h2>
+        <div class="space-y-3">
+          {categoryArticles.map((article) => (
+            <a href={`/articles/${article.data.slug}`} class="group flex items-start gap-4 p-5 rounded-lg border border-border bg-card hover:border-brand-green/30 hover:shadow-sm transition-all">
+              <div class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-green/5 flex items-center justify-center mt-0.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-green/60">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-serif text-lg font-medium text-foreground group-hover:text-brand-green transition-colors leading-snug">
+                  {article.data.title}
+                </h3>
+                <p class="text-sm text-muted-foreground mt-1 line-clamp-2">{article.data.tldr}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+</BaseLayout>

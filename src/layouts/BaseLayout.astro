@@ -1,0 +1,98 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  jsonLd?: object;
+}
+
+const { title, description = 'Poppy Flowers Help Center — Your guide to wedding flowers, pricing, and everything floral.', ogImage, jsonLd } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title} | Poppy Flowers Help Center</title>
+    
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body class="min-h-screen bg-background font-sans antialiased">
+    <header class="border-b border-border bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+      <div class="max-w-[1000px] mx-auto px-6 py-4 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2 group">
+          <div class="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center">
+            <span class="text-white font-serif text-sm font-bold">P</span>
+          </div>
+          <span class="font-serif text-xl font-medium text-foreground group-hover:text-brand-green transition-colors">
+            Poppy Help
+          </span>
+        </a>
+        <nav class="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
+          <a href="/categories/pricing-budget" class="hover:text-brand-green transition-colors">Pricing</a>
+          <a href="/categories/working-with-poppy" class="hover:text-brand-green transition-colors">How It Works</a>
+          <a href="/categories/design-style" class="hover:text-brand-green transition-colors">Design</a>
+          <a href="/categories/logistics" class="hover:text-brand-green transition-colors">Logistics</a>
+        </nav>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="border-t border-border bg-white mt-20">
+      <div class="max-w-[1000px] mx-auto px-6 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div>
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-6 h-6 rounded-full bg-brand-green flex items-center justify-center">
+                <span class="text-white font-serif text-xs font-bold">P</span>
+              </div>
+              <span class="font-serif text-lg font-medium">Poppy Flowers</span>
+            </div>
+            <p class="text-sm text-muted-foreground leading-relaxed">
+              Premium wedding flowers, delivered nationwide. Farm-direct pricing with designer quality.
+            </p>
+          </div>
+          <div>
+            <h4 class="font-sans text-sm font-semibold text-foreground mb-3">Help Topics</h4>
+            <ul class="space-y-2 text-sm text-muted-foreground">
+              <li><a href="/categories/pricing-budget" class="hover:text-brand-green transition-colors">Pricing & Budget</a></li>
+              <li><a href="/categories/working-with-poppy" class="hover:text-brand-green transition-colors">Working with Poppy</a></li>
+              <li><a href="/categories/design-style" class="hover:text-brand-green transition-colors">Design & Style</a></li>
+              <li><a href="/categories/logistics" class="hover:text-brand-green transition-colors">Logistics</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-sans text-sm font-semibold text-foreground mb-3">Company</h4>
+            <ul class="space-y-2 text-sm text-muted-foreground">
+              <li><a href="https://poppyflowers.com" class="hover:text-brand-green transition-colors">Poppy Flowers</a></li>
+              <li><a href="/flowers/garden-roses" class="hover:text-brand-green transition-colors">Flower Guide</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-8 pt-6 border-t border-border text-center text-xs text-muted-foreground">
+          <p>&copy; {new Date().getFullYear()} Poppy Flowers. All rights reserved.</p>
+          <p class="mt-1">Content reviewed by the Poppy Editorial Committee.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

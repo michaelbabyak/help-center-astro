@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const playbooks = await getCollection('playbooks');
+  return playbooks.map((playbook) => ({
+    params: { slug: playbook.data.slug },
+    props: { playbook },
+  }));
+}
+
+const { playbook } = Astro.props;
+const { Content } = await render(playbook);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": playbook.data.title,
+  "step": playbook.data.steps.map((step, i) => ({
+    "@type": "HowToStep",
+    "position": i + 1,
+    "name": step.title,
+    "text": step.description ?? step.title,
+  })),
+};
+
+const breadcrumbs = [
+  { label: 'Playbooks', href: '/playbooks' },
+  { label: playbook.data.title, href: `/playbooks/${playbook.data.slug}` },
+];
+---
+
+<BaseLayout 
+  title={playbook.data.seo.title} 
+  description={playbook.data.seo.description}
+  jsonLd={jsonLd}
+>
+  <main class="max-w-3xl mx-auto px-6 py-12 md:py-20">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <h1 class="text-4xl md:text-5xl font-serif font-medium text-foreground mb-8 leading-[1.1] tracking-tight">
+      {playbook.data.title}
+    </h1>
+
+    <!-- Step Progress -->
+    <div class="mb-12 p-6 rounded-xl bg-brand-sage border border-brand-green/10">
+      <h2 class="font-sans text-xs font-semibold uppercase tracking-wider text-brand-green mb-4">Steps</h2>
+      <ol class="space-y-3">
+        {playbook.data.steps.map((step, i) => (
+          <li class="flex items-start gap-3">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-brand-green/10 text-brand-green text-sm font-semibold flex items-center justify-center">
+              {i + 1}
+            </span>
+            <div>
+              <p class="font-medium text-foreground text-sm">{step.title}</p>
+              {step.description && (
+                <p class="text-xs text-muted-foreground mt-0.5">{step.description}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <!-- Playbook content -->
+    <article class="article-body">
+      <Content />
+    </article>
+  </main>
+</BaseLayout>

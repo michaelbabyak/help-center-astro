@@ -1,0 +1,31 @@
+---
+interface RelatedArticle {
+  category: string;
+  title: string;
+  href: string;
+  readTime?: string;
+}
+
+interface Props {
+  articles: RelatedArticle[];
+}
+
+const { articles } = Astro.props;
+---
+
+<section class="mt-16">
+  <h2 class="font-serif text-2xl font-medium text-foreground mb-6">Related Articles</h2>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    {articles.map((article) => (
+      <a href={article.href} class="group block p-5 rounded-lg border border-border bg-card hover:border-brand-green/30 hover:shadow-sm transition-all">
+        <span class="text-xs font-semibold uppercase tracking-wider text-brand-green/70">{article.category}</span>
+        <h3 class="font-serif text-base font-medium text-foreground mt-2 group-hover:text-brand-green transition-colors leading-snug">
+          {article.title}
+        </h3>
+        {article.readTime && (
+          <span class="text-xs text-muted-foreground mt-2 block">{article.readTime} read</span>
+        )}
+      </a>
+    ))}
+  </div>
+</section>

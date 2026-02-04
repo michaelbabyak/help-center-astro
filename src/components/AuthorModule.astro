@@ -1,0 +1,20 @@
+---
+interface Props {
+  name: string;
+  role?: string;
+}
+
+const { name, role } = Astro.props;
+
+const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+---
+
+<div class="flex items-center gap-3 mb-8 pb-6 border-b border-border">
+  <div class="w-10 h-10 rounded-full bg-brand-green/10 flex items-center justify-center flex-shrink-0">
+    <span class="text-sm font-semibold text-brand-green">{initials}</span>
+  </div>
+  <div>
+    <p class="text-sm font-medium text-foreground">{name}</p>
+    {role && <p class="text-xs text-muted-foreground">{role}</p>}
+  </div>
+</div>

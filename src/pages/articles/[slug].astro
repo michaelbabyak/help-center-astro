@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AnswerBox from '../../components/AnswerBox.astro';
+import AuthorModule from '../../components/AuthorModule.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SourcesFooter from '../../components/SourcesFooter.astro';
+import RelatedArticles from '../../components/RelatedArticles.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((article) => ({
+    params: { slug: article.data.slug },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+
+const allArticles = await getCollection('articles');
+const related = allArticles
+  .filter((a) => a.data.slug !== article.data.slug && a.data.category === article.data.category)
+  .slice(0, 3)
+  .map((a) => ({
+    category: a.data.category.toUpperCase(),
+    title: a.data.title,
+    href: `/articles/${a.data.slug}`,
+    readTime: '5 min',
+  }));
+
+// Get category title for breadcrumbs
+const categories = await getCollection('categories');
+const categoryEntry = categories.find((c) => c.data.slug === article.data.category);
+const categoryTitle = categoryEntry?.data.title ?? article.data.category;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [{
+    "@type": "Question",
+    "name": article.data.title,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": article.data.tldr,
+    },
+  }],
+};
+
+const breadcrumbs = [
+  { label: categoryTitle, href: `/categories/${article.data.category}` },
+  { label: article.data.title, href: `/articles/${article.data.slug}` },
+];
+---
+
+<BaseLayout 
+  title={article.data.seo.title} 
+  description={article.data.seo.description}
+  ogImage={article.data.seo.ogImage}
+  jsonLd={jsonLd}
+>
+  <main class="max-w-3xl mx-auto px-6 py-12 md:py-20">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <h1 class="text-4xl md:text-5xl lg:text-6xl font-serif font-medium text-foreground mb-8 leading-[1.1] tracking-tight">
+      {article.data.title}
+    </h1>
+
+    <AuthorModule 
+      name={article.data.author === 'Botster' ? 'Botster' : article.data.author === 'Florence' ? 'Florence' : article.data.author} 
+      role={article.data.author === 'Botster' ? 'AI Research Editor • Poppy Editorial' : article.data.author === 'Florence' ? 'AI Style Consultant • Poppy Editorial' : 'Poppy Editorial'}
+    />
+
+    <AnswerBox tldr={article.data.tldr} />
+
+    <article class="article-body">
+      <Content />
+    </article>
+
+    {related.length > 0 && <RelatedArticles articles={related} />}
+
+    {article.data.sources && <SourcesFooter sources={article.data.sources} />}
+  </main>
+</BaseLayout>

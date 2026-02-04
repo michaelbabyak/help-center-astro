@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const articles = await getCollection('articles');
+const categories = await getCollection('categories');
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Poppy Flowers Help Center",
+  "url": Astro.url.href,
+  "description": "Get answers to your wedding flower questions. Pricing, design, logistics, and more.",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": `${Astro.url.origin}/search?q={search_term_string}`,
+    "query-input": "required name=search_term_string"
+  }
+};
+
+const sortedCategories = categories.sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+
+const trendingArticles = articles.slice(0, 3);
+---
+
+<BaseLayout title="Help Center" description="Get answers to your wedding flower questions — pricing, design, logistics, and more." jsonLd={jsonLd}>
+  
+  <!-- Hero Section -->
+  <section class="relative bg-gradient-to-b from-brand-sage via-brand-sage/50 to-background overflow-hidden">
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(circle at 1px 1px, hsl(var(--brand-green)) 1px, transparent 0); background-size: 40px 40px;"></div>
+    <div class="relative max-w-[1000px] mx-auto px-6 py-16 md:py-24 text-center">
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-serif font-medium text-foreground mb-4 leading-[1.1] tracking-tight">
+        How can we help?
+      </h1>
+      <p class="text-lg text-muted-foreground max-w-lg mx-auto mb-8">
+        Everything you need to know about wedding flowers, from pricing to design to the big day.
+      </p>
+      
+      <!-- Search -->
+      <div class="max-w-xl mx-auto relative">
+        <div class="relative">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input 
+            type="search" 
+            placeholder="Search for answers..." 
+            class="w-full pl-12 pr-4 py-3.5 rounded-xl border border-border bg-white text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green/40 transition-all shadow-sm"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-[1000px] mx-auto px-6 py-12 md:py-16">
+    
+    <!-- Category Grid -->
+    <section class="mb-16">
+      <h2 class="font-serif text-2xl md:text-3xl font-medium text-foreground mb-8">Browse by Topic</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {sortedCategories.map((cat) => (
+          <a href={`/categories/${cat.data.slug}`} class="group block p-6 rounded-xl border border-border bg-card hover:border-brand-green/30 hover:shadow-md transition-all">
+            {cat.data.icon && <span class="text-2xl mb-3 block">{cat.data.icon}</span>}
+            <h3 class="font-serif text-lg font-medium text-foreground group-hover:text-brand-green transition-colors">
+              {cat.data.title}
+            </h3>
+            <p class="text-sm text-muted-foreground mt-1 leading-relaxed">{cat.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Trending / Featured Articles -->
+    <section class="mb-16">
+      <h2 class="font-serif text-2xl md:text-3xl font-medium text-foreground mb-8">Top Questions</h2>
+      <div class="space-y-3">
+        {trendingArticles.map((article) => (
+          <a href={`/articles/${article.data.slug}`} class="group flex items-start gap-4 p-5 rounded-lg border border-border bg-card hover:border-brand-green/30 hover:shadow-sm transition-all">
+            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-brand-green/5 flex items-center justify-center mt-0.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-green/60">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-serif text-lg font-medium text-foreground group-hover:text-brand-green transition-colors leading-snug">
+                {article.data.title}
+              </h3>
+              <p class="text-sm text-muted-foreground mt-1 line-clamp-2">{article.data.tldr}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Poppy Value Prop -->
+    <section class="p-8 md:p-10 rounded-2xl bg-gradient-to-br from-brand-sage to-petal border border-border">
+      <div class="max-w-lg">
+        <h2 class="font-serif text-2xl md:text-3xl font-medium text-foreground mb-3">
+          Still have questions?
+        </h2>
+        <p class="text-muted-foreground leading-relaxed mb-6">
+          Our floral consultants are here to help. Book a free consultation and get personalized answers about your wedding flowers.
+        </p>
+        <a href="https://poppyflowers.com" class="inline-flex items-center gap-2 px-6 py-3 bg-brand-green text-white rounded-lg font-medium text-sm hover:bg-brand-green/90 transition-colors">
+          Talk to a Consultant
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14" />
+            <path d="M12 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
