@@ -5,6 +5,7 @@ import AuthorModule from '../../components/AuthorModule.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import SourcesFooter from '../../components/SourcesFooter.astro';
 import RelatedArticles from '../../components/RelatedArticles.astro';
+import ConsultationCta from '../../components/ConsultationCta.tsx';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -81,4 +82,6 @@ const breadcrumbs = [
 
     {article.data.sources && <SourcesFooter sources={article.data.sources} />}
   </main>
+
+  <ConsultationCta client:idle />
 </BaseLayout>
